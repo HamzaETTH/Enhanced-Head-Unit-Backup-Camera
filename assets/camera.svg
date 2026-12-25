@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none">
+  <title>Enhanced Head Unit Backup Camera</title>
+  <rect x="1" y="1" width="94" height="94" rx="24" fill="#071b2c" stroke="#1a495c" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5">
+    <rect x="20" y="22" width="56" height="37" rx="10" stroke="#73ebc8"/>
+    <circle cx="48" cy="40.5" r="10" stroke="#73ebc8"/>
+    <path d="M32 67l-8 10h11m29-10 8 10H61M43 68h10" stroke="#51deff"/>
+  </g>
+</svg>

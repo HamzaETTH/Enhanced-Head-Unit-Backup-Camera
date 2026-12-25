@@ -1,0 +1,25 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+}
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'io.github.hamzaetth.backupcamera'
+    compileSdk 34
+    defaultConfig { minSdk 33 }
+    sourceSets {
+        main { manifest.srcFile 'AndroidManifest.xml'; java.srcDirs = ['src'] }
+        test.java.srcDirs = ['tests']
+    }
+    testOptions.unitTests.all {
+        if (project.hasProperty('androidTestJars')) {
+            systemProperty 'robolectric.offline', 'true'
+            systemProperty 'robolectric.dependency.dir', project.property('androidTestJars')
+        }
+    }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

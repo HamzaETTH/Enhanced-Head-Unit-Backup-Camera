@@ -52,6 +52,16 @@ This is a **developer release** for an Android launcher. The AAR is a library to
 
 Keep the original camera apps installed. No firmware changes or global resizing settings are required.
 
+## Car head unit projects
+
+Custom apps and tools for Microntek Android head units.
+
+| Project | What it does | Availability |
+| --- | --- | --- |
+| [Enhanced Head Unit Phone](https://github.com/HamzaETTH/Enhanced-Head-Unit-Phone) | Make Bluetooth calls, search contacts and minimize calls to a floating timer. | [APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Phone/releases/latest) |
+| [Enhanced Head Unit Backup Camera](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera) | Open the rear camera in one tap. Optionally launch Waze at the same time. | [Android library (AAR)](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest) |
+| Dash Cam · Traffic Safety Guard | Export recordings for playback in other video apps. | In development · Unpublished |
+
 ---
 
-[Enhanced Head Unit Phone](https://github.com/HamzaETTH/Enhanced-Head-Unit-Phone) · [Report an issue](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/issues)
+[Report an issue](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/issues)

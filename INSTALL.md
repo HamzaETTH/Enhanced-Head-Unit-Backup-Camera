@@ -20,6 +20,8 @@ Use API 33 or later. The library declares package visibility for F-Cam and Waze.
 
 ## Connect your launcher
 
+Use **Backup cam** to launch F-Cam and automatically select the rear input. Use **Waze + F-Cam** for the same rear view in split screen with navigation.
+
 Use a live vehicle state reader. Its `clear` callback must return true **only** when the reverse camera is known to be inactive. On the tested head unit the host reads the Microntek `backview` state. Return false on missing data, startup, read errors and active reverse. Leave the automatic shortcut disabled if this signal is unavailable.
 
 ```java
@@ -33,7 +35,9 @@ backup.setOnClickListener(v -> CameraShortcut.open(this, false, clear));
 pair.setOnClickListener(v -> CameraShortcut.open(this, true, clear));
 ```
 
-A false result means the shortcut could not start. A true result reports a launch request only. The existing camera still owns video and screen size. For a custom pair, call `ManualRear.launched(context, clear, left, right)` immediately after a successful user-requested launch.
+Passing `false` opens F-Cam alone. Passing `true` starts Waze and asks Android to open F-Cam alongside it with `FLAG_ACTIVITY_LAUNCH_ADJACENT`. Both paths arm the same one-time rear selection. Complete the accessibility integration below for automatic switching.
+
+The return value tells you whether the launch request succeeded. Check that both windows are visible and the rear input is selected on the target unit. Some setups open F-Cam full screen with Waze in the background. If your launcher already handles split screen, call `ManualRear.launched(context, clear, left, right)` immediately after launching the pair.
 
 ## Observe the active window
 

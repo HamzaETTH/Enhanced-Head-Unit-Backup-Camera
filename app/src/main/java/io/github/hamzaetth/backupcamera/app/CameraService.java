@@ -37,11 +37,11 @@ public final class CameraService extends AccessibilityService {
         return connected != null;
     }
 
-    static boolean open(Activity host, boolean withWaze) {
+    static boolean open(Activity host) {
         CameraService service = connected;
         if (service == null) return false;
         service.cancel();
-        if (!CameraShortcut.open(host, withWaze, service::clear)) return false;
+        if (!CameraShortcut.open(host, service::clear)) return false;
         if (ManualRear.pending()) service.handler.postDelayed(service.check, 250);
         return true;
     }

@@ -6,7 +6,7 @@
         android:theme="@style/CameraTheme">
         <activity
             android:name=".CameraActivity"
-            android:excludeFromRecents="true"
+            android:resizeableActivity="true"
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
@@ -14,17 +14,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity-alias
-            android:name=".WithWaze"
-            android:targetActivity=".CameraActivity"
-            android:icon="@drawable/pair"
-            android:exported="true"
-            android:label="@string/with_waze">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
         <service
             android:name=".CameraService"
             android:exported="true"

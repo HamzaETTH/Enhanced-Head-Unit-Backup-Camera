@@ -18,6 +18,7 @@ import android.widget.Button;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import io.github.hamzaetth.backupcamera.CameraShortcut;
 import io.github.hamzaetth.backupcamera.ManualRear;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -81,13 +82,12 @@ public class CompanionTest {
         service.onServiceConnected();
     }
 
-    Intent shortcut(boolean pair) {
-        String cls = pair ? app.getPackageName() + ".WithWaze" : CameraActivity.class.getName();
-        return Intent.makeMainActivity(new ComponentName(app, cls));
+    Intent shortcut() {
+        return Intent.makeMainActivity(new ComponentName(app, CameraActivity.class));
     }
 
-    ActivityController<CameraActivity> launch(boolean pair) {
-        return Robolectric.buildActivity(CameraActivity.class, shortcut(pair)).setup();
+    ActivityController<CameraActivity> launch() {
+        return Robolectric.buildActivity(CameraActivity.class, shortcut()).setup();
     }
 
     void expect(CameraActivity screen, int heading) {
@@ -97,7 +97,7 @@ public class CompanionTest {
     }
 
     @Test public void firstRunExplainsAccessAndReturnNeedsTap() {
-        ActivityController<CameraActivity> controller = launch(false);
+        ActivityController<CameraActivity> controller = launch();
         CameraActivity screen = controller.get();
         expect(screen, R.string.setup_title);
         assertTrue(screen.findViewById(R.id.disclosure).isShown());
@@ -115,7 +115,7 @@ public class CompanionTest {
 
     @Test public void singleLaunchAndInterruption() {
         connect();
-        assertTrue(launch(false).get().isFinishing());
+        assertTrue(launch().get().isFinishing());
         Intent camera = shadowOf(app).getNextStartedActivity();
         assertEquals(CAMERA, camera.getComponent().getPackageName());
         assertEquals(0, camera.getFlags() & Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
@@ -125,26 +125,43 @@ public class CompanionTest {
         assertFalse(ManualRear.pending());
     }
 
-    @Test public void wazeAliasRequestsBothAppsAndRearSelection() {
-        install("com.waze");
+    @Test public void splitLaunchUsesOnlySelectedPane() {
         connect();
-        assertTrue(launch(true).get().isFinishing());
-        Intent right = shadowOf(app).getNextStartedActivity();
-        Intent left = shadowOf(app).getNextStartedActivity();
-        assertEquals(CAMERA, right.getComponent().getPackageName());
-        assertNotEquals(0, right.getFlags() & Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
-        assertEquals("com.waze", left.getComponent().getPackageName());
+        ActivityController<CameraActivity> controller =
+                Robolectric.buildActivity(CameraActivity.class, shortcut());
+        shadowOf(controller.get()).setInMultiWindowMode(true);
+        controller.setup();
+        assertTrue(controller.get().isFinishing());
+        Intent camera = shadowOf(app).getNextStartedActivity();
+        assertEquals(CAMERA, camera.getComponent().getPackageName());
+        assertEquals(0, camera.getFlags() & (Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
+                | Intent.FLAG_ACTIVITY_NEW_TASK));
+        assertNull(shadowOf(app).getNextStartedActivity());
         assertTrue(ManualRear.pending());
     }
 
-    @Test public void missingWazeDoesNotOpenCamera() {
-        connect();
-        expect(launch(true).get(), R.string.no_waze_title);
+    @Test public void launcherRequestOnlyStartsCameraBesideCaller() {
+        CameraActivity host = launch().get();
+        assertTrue(CameraShortcut.open(host, true, () -> true));
+        Intent camera = shadowOf(app).getNextStartedActivity();
+        assertEquals(CAMERA, camera.getComponent().getPackageName());
+        assertNotEquals(0, camera.getFlags() & Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
+        assertNotEquals(0, camera.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
+        assertNull(shadowOf(app).getNextStartedActivity());
+        assertTrue(ManualRear.pending());
+    }
+
+    @Test public void oneLauncherEntryOnly() {
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(app.getPackageName());
+        assertEquals(1, app.getPackageManager().queryIntentActivities(launcher, 0).size());
+        assertEquals(shortcut().getComponent(),
+                app.getPackageManager().getLaunchIntentForPackage(app.getPackageName()).getComponent());
     }
 
     @Test public void incompatibleModelNeverRequestsAccess() {
         ShadowBuild.setModel("other");
-        CameraActivity screen = launch(false).get();
+        CameraActivity screen = launch().get();
         expect(screen, R.string.unsupported_title);
         assertEquals(app.getString(R.string.close), ((Button) screen.findViewById(R.id.action)).getText());
     }
@@ -152,7 +169,7 @@ public class CompanionTest {
     @Test public void unknownOrActiveReverseNeverLaunches() {
         connect();
         CarManager.reverse = null;
-        CameraActivity screen = launch(false).get();
+        CameraActivity screen = launch().get();
         expect(screen, R.string.unknown_title);
         CarManager.reverse = true;
         screen.findViewById(R.id.action).performClick();
@@ -170,11 +187,11 @@ public class CompanionTest {
 
     @Test public void secondTapWithUnknownStateCancelsFirstRequest() {
         connect();
-        launch(false);
+        launch();
         assertNotNull(shadowOf(app).getNextStartedActivity());
         assertTrue(ManualRear.pending());
         CarManager.fail = true;
-        expect(launch(false).get(), R.string.unknown_title);
+        expect(launch().get(), R.string.unknown_title);
     }
 
     @Test public void ordinaryInstalledCameraCannotRequestAccess() {
@@ -186,12 +203,12 @@ public class CompanionTest {
         copy.applicationInfo.packageName = CAMERA;
         copy.applicationInfo.sourceDir = "/data/app/copy/base.apk";
         pm.installPackage(copy);
-        expect(launch(false).get(), R.string.unsupported_title);
+        expect(launch().get(), R.string.unsupported_title);
     }
 
     @Test public void pollingCancelsWhenReverseStartsWithoutWindowEvents() {
         connect();
-        launch(false);
+        launch();
         assertTrue(ManualRear.pending());
         CarManager.reverse = true;
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(251));
@@ -200,12 +217,12 @@ public class CompanionTest {
 
     @Test public void sleepAndDisconnectCancelPendingRequests() {
         connect();
-        launch(false);
+        launch();
         assertTrue(ManualRear.pending());
         app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_OFF));
         shadowOf(Looper.getMainLooper()).idle();
         assertFalse(ManualRear.pending());
-        launch(false);
+        launch();
         assertTrue(ManualRear.pending());
         service.onUnbind(new Intent());
         assertFalse(CameraService.ready());
@@ -215,37 +232,36 @@ public class CompanionTest {
     @Test public void lockedScreenCannotLaunch() {
         connect();
         shadowOf(app.getSystemService(KeyguardManager.class)).setKeyguardLocked(true);
-        expect(launch(false).get(), R.string.failed_title);
+        expect(launch().get(), R.string.failed_title);
     }
 
     @Test public void historyDoesNotReopenCamera() {
         connect();
-        Intent old = shortcut(false).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY);
+        Intent old = shortcut().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY);
         expect(Robolectric.buildActivity(CameraActivity.class, old).setup().get(), R.string.ready_title);
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(sdk = 33, qualifiers = "w1280dp-h640dp-land-mdpi")
     public void wideSetup() throws IOException {
-        render(1280, 640, false, false);
+        render(1280, 640, false);
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(sdk = 33, qualifiers = "w536dp-h400dp-land-mdpi")
     public void splitSetup() throws IOException {
-        install("com.waze");
-        render(536, 400, true, false);
+        render(536, 400, false);
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(sdk = 33, qualifiers = "w400dp-h320dp-land-mdpi")
     public void reverseWarning() throws IOException {
         android.microntek.CarManager.reverse = true;
-        render(400, 320, false, true);
+        render(400, 320, true);
     }
 
-    private void render(int width, int height, boolean pair, boolean reverse) throws IOException {
-        CameraActivity screen = launch(pair).get();
+    private void render(int width, int height, boolean reverse) throws IOException {
+        CameraActivity screen = launch().get();
         expect(screen, reverse ? R.string.reverse_title : R.string.setup_title);
         ViewGroup content = screen.findViewById(android.R.id.content);
         ScrollView scroll = (ScrollView) content.getChildAt(0);

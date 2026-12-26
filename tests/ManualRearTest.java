@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 public class ManualRearTest {
     static final String PKG="com.microntek.frontview";
     final Intent cam=Intent.makeMainActivity(new ComponentName(PKG,PKG+".MainActivity"));
-    final Intent other=Intent.makeMainActivity(new ComponentName("com.waze","com.waze.Main"));
+    final Intent other=Intent.makeMainActivity(new ComponentName("example.other","example.other.Main"));
     static AccessibilityNodeInfo root,button,mirror;
     static boolean duplicate;
     Application app;

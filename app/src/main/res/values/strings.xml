@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Backup Camera</string>
-    <string name="with_waze">Waze + F-Cam</string>
     <string name="service_description">After you tap a shortcut, Backup Camera reads F-Cam’s controls and taps the camera switch once if the front view is active. It does not record video or send data.</string>
     <string name="setup_title">Select the rear camera</string>
     <string name="setup">While parked, open Accessibility and turn on Backup Camera. Then return here to try your shortcut.</string>
@@ -9,17 +8,14 @@
     <string name="ready_title">Ready to open F-Cam</string>
     <string name="ready">Check the view while parked. You can still switch cameras in F-Cam.</string>
     <string name="open">Open backup camera</string>
-    <string name="open_pair">Open Waze + F-Cam</string>
     <string name="unsupported_title">F-Cam unavailable</string>
     <string name="unsupported">These shortcuts require a QCM6125 head unit with the supported factory F-Cam app. Use the original camera controls on this device.</string>
-    <string name="no_waze_title">Waze unavailable</string>
-    <string name="no_waze">Install or enable Waze to use split screen. You can still open Backup Camera on its own.</string>
     <string name="reverse_title">Reverse camera active</string>
     <string name="reverse">The factory camera has priority. Try again when parked and out of reverse.</string>
     <string name="unknown_title">Reverse status unavailable</string>
     <string name="unknown">The shortcut needs a live reading from the head unit. Try again once the unit has started.</string>
     <string name="failed_title">Couldn’t open the camera</string>
-    <string name="failed">Check that the head unit is unlocked and the required apps are available. Try again while parked.</string>
+    <string name="failed">Check that the head unit is unlocked and F-Cam is available. Try again while parked.</string>
     <string name="retry">Try again</string>
     <string name="close">Close</string>
 </resources>

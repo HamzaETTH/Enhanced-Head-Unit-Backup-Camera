@@ -6,15 +6,13 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import io.github.hamzaetth.backupcamera.ManualRear;
 
-/** Two launcher entries, one setup flow. Returning from Settings never triggers a launch. */
+/** Returning from Settings or resizing the window never triggers another launch. */
 public final class CameraActivity extends Activity {
     private boolean freshTap;
-    private boolean withWaze;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -35,8 +33,6 @@ public final class CameraActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        withWaze = getIntent().getComponent() != null &&
-                (getPackageName() + ".WithWaze").equals(getIntent().getComponent().getClassName());
         boolean launch = freshTap;
         freshTap = false;
         update(launch);
@@ -48,10 +44,6 @@ public final class CameraActivity extends Activity {
             show(R.string.unsupported_title, R.string.unsupported, R.string.close, this::finish);
             return;
         }
-        if (withWaze && getPackageManager().getLaunchIntentForPackage("com.waze") == null) {
-            show(R.string.no_waze_title, R.string.no_waze, R.string.close, this::finish);
-            return;
-        }
         ReverseState state = ReverseState.current();
         if (state == ReverseState.ACTIVE) {
             show(R.string.reverse_title, R.string.reverse, R.string.close, this::finish);
@@ -60,9 +52,8 @@ public final class CameraActivity extends Activity {
         } else if (!CameraService.ready()) {
             show(R.string.setup_title, R.string.setup, R.string.settings, this::settings);
         } else if (!launch) {
-            show(R.string.ready_title, R.string.ready, withWaze ? R.string.open_pair : R.string.open,
-                    () -> update(true));
-        } else if (CameraService.open(this, withWaze)) {
+            show(R.string.ready_title, R.string.ready, R.string.open, () -> update(true));
+        } else if (CameraService.open(this)) {
             finish();
         } else {
             show(R.string.failed_title, R.string.failed, R.string.retry, () -> update(true));
@@ -79,8 +70,6 @@ public final class CameraActivity extends Activity {
 
     private void show(int title, int body, int label, Runnable action) {
         setContentView(R.layout.setup);
-        ImageView icon = findViewById(R.id.mark);
-        icon.setImageResource(withWaze ? R.drawable.pair : R.drawable.camera);
         ((TextView) findViewById(R.id.heading)).setText(title);
         ((TextView) findViewById(R.id.message)).setText(body);
         findViewById(R.id.disclosure).setVisibility(title == R.string.setup_title ? View.VISIBLE : View.GONE);

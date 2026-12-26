@@ -6,11 +6,13 @@ Download the [signed APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup
 
 Keep the vehicle parked and powered. Open the original F-Cam manually. Compare the left camera switch and the right mirror button on both inputs. The mirror button should disappear on rear. If your UI behaves differently, leave switching manual. A matching model name alone cannot identify the installed app.
 
-The reference factory APK has SHA-256 `5d6f72d1e079451a391fc39ea3b987ab587c6b4ef733ad2c77dd4f8034b390fe`. The library checks the model, system app flag, package, activity, version code, APK path and visible controls. Compare the fingerprint separately when evaluating another firmware build.
+The [original F-Cam 1.0 APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/download/factory-fcam-1.0/HCTFrontView.apk) is available for comparison. Backup Camera requires F-Cam to be a system app at `/system/app/HCTFrontView/HCTFrontView.apk`. Sideloading the factory APK alone won’t meet that requirement. The shortcut also checks the model, package, activity, version code and visible controls.
+
+To compare your copy, check its SHA-256 against `5d6f72d1e079451a391fc39ea3b987ab587c6b4ef733ad2c77dd4f8034b390fe` or use the [factory checksum file](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/download/factory-fcam-1.0/SHA256SUMS).
 
 ## Set up the APK
 
-1. Keep the original F-Cam and BackView apps installed. Open the APK on the head unit and follow the installer. The package name is `io.github.hamzaetth.backupcamera.app`.
+1. Keep the original F-Cam and BackView apps installed. Open `Enhanced-Head-Unit-Backup-Camera.apk` on the head unit and follow the installer. The package name is `io.github.hamzaetth.backupcamera.app`.
 2. While parked and out of reverse, open **Backup Camera**. Read the access explanation and tap **Open Accessibility**.
 3. In Android accessibility settings, enable **Backup Camera**. Return to the app and tap **Open backup camera**. Verify the view, then tap the manual switch and check that your choice sticks.
 4. For split screen, use the head unit’s split-screen controls to choose another app and select **Backup Camera** for the second pane. Check that both windows remain visible. The factory F-Cam app may open full screen on some firmware.

@@ -17,9 +17,13 @@ Use the rear camera full screen or alongside an app you choose.</p>
   <a href="BUILDING.md">Build from source</a>
 </p>
 
-**[Download the signed APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk)** · [Setup](INSTALL.md) · [Release notes and checksums](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest)
+**[Download Backup Camera APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk)** · [Setup](INSTALL.md) · [Release notes and checksums](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest)
 
 Install on a compatible Android head unit and keep your current launcher. Tap **Backup Camera** to see behind the car without shifting into reverse. If F-Cam opens on the front camera, the shortcut switches to the rear camera for you.
+
+**[Download original F-Cam 1.0 APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/download/factory-fcam-1.0/HCTFrontView.apk)** · [Factory file details and checksum](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/tag/factory-fcam-1.0)
+
+This is the unmodified `HCTFrontView.apk` from an Eonon QCM6125 running Android 13. If your unit already has F-Cam, keep it installed. You only need **Backup Camera** above for automatic rear selection.
 
 ## Split screen
 

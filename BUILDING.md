@@ -38,7 +38,7 @@ Preview 3 passed 31 automated checks. They covered the 10% idle opacity, touch r
 
 ### F-Cam preview 4 on simulated Android 13
 
-The [preview project](factory/README.md#source-and-reproduction) passed 34 checks and lint. Tests dragged the control bar to all six positions, reopened the app, resized the pane and verified that dragging did not activate any buttons. They also checked the combined camera switch, front-only mirror control and startup picker. The README screenshots use the factory icons rendered in the test activity. Preview 4 has not been tested in the car.
+The [preview project](factory/README.md#source-and-reproduction) passed 34 checks and lint. Tests dragged the control bar to all six positions, reopened the app, resized the pane and verified that dragging did not activate any buttons. They also checked the combined camera switch, front-only mirror control and startup picker. The README screenshots use the factory icons rendered in the test activity. The in-car check for preview 4 covered installation over preview 3 and verification of the installed APK checksum. The gesture tests ran in simulation.
 
 ### Public Backup Camera app and launcher library
 

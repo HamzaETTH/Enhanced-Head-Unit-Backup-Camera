@@ -26,7 +26,7 @@ Auto waits about 3.2 seconds for a steady stream and gives a late signal up to 0
 
 ## Test status
 
-**Preview 4** passed 34 local Android and camera selection tests. They covered all six positions, reopening, resizing, drag cancellation, the front mirror control, tap-to-switch, the startup picker, fade timing, PiP and signal loss. Lint found no issues. Preview 4 has not been installed on the head unit.
+**Preview 4** passed 34 local Android and camera selection tests. They covered all six positions, reopening, resizing, drag cancellation, the front mirror control, tap-to-switch, the startup picker, fade timing, PiP and signal loss. Lint found no issues. The Eonon accepted the update from preview 3 to preview 4. The installed APK matched the local SHA-256. The new controls have only been tested in simulation.
 
 **In-car tests on December 26, 2026** confirmed Auto started on the rear feed in previews 2 and 3. Preview 2 kept presenting video in PiP over the dashboard. Preview 3 restored its full-screen controls on touch and faded them again after three seconds. Preview 1 could not load the video library as a system app update. Removing that update restored the factory app. See the [test results by build](../BUILDING.md#verification).
 

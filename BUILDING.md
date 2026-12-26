@@ -24,11 +24,27 @@ The published APK’s signing certificate has SHA-256 fingerprint `cab850e8bbb2e
 
 ## Verification
 
+### Patched F-Cam previews on the Eonon
+
+On December 26, 2026, the Eonon QCM6125 running Android 13 had two camera inputs and one rear camera connected. The tests used the F-Cam icon while reverse was inactive. These previews update `com.microntek.frontview` directly. The build commands above produce the separate Backup Camera companion and launcher library.
+
+| Build | Hardware result |
+| --- | --- |
+| 1.1 preview 1 | Android blocked access to the factory video library. Removing the update restored F-Cam 1.0. The factory APK matched the original checksum and its preview started and stopped normally. |
+| 1.1 preview 2 | With the camera runtime bundled in the APK, Auto opened the rear input. Android reported a pinned PiP window over the dashboard and the camera surface continued presenting frames. |
+| 1.1 preview 3 | Auto opened the rear input again. A touch redrew the full-screen controls, followed by the fade about three seconds later. New frames continued arriving on the rear input throughout. |
+
+Preview 3 passed 31 automated checks. They covered the 10% idle opacity, touch recovery and full opacity in PiP and split screen. The in-car test did not cover automatic reverse priority, front-camera fallback, signal loss or split screen with the patched builds.
+
+### Public Backup Camera app and launcher library
+
 **Standalone APK v1.1.1.** The app suite runs 14 scenarios on simulated Android 13 and 14, plus three Android 13 layout checks. It covers first-run consent, a single launcher entry, same-pane and adjacent launches, incompatible devices, a non-system camera, active or unavailable reverse state, interruptions, sleep, lock and stale launches. It renders the setup and warning screens at 1280 × 640, 536 × 400 and 400 × 320. The test double for the Microntek framework exists only in the test source set.
 
-The standalone APK still needs a parked test of vendor API access, real video and window placement. The on-car results below refer to the earlier launcher integration.
+The standalone APK still needs an in-car test of vendor API access, real video and window placement.
 
-The six Robolectric tests cover a single successful switch, both pair positions and unsupported targets, an already-selected rear view, invalid or stale controls, the wrong window and timeout, and cancellation during a change in vehicle state. The tests use simulated controls and an API 34 runtime.
+**Launcher library.** The six Robolectric tests cover a single successful switch, both pair positions and unsupported targets, an already-selected rear view, invalid or stale controls, the wrong window and timeout, and cancellation during a change in vehicle state. The tests use simulated controls and an API 34 runtime.
+
+### Earlier launcher integration on the Eonon
 
 **Rear selection on launch.** During the parked Android 13 Eonon QCM6125 test, the shortcut switched from front to rear once both on its own and as part of a split-screen launch. The front-only mirror control disappeared. Closing F-Cam stopped the rear preview. Automatic reverse was outside this test.
 
@@ -45,6 +61,6 @@ The six Robolectric tests cover a single successful switch, both pair positions 
 | [CameraShortcut.java](src/CameraShortcut.java) | Launch only F-Cam and arm automatic rear selection |
 | [ManualRear.java](src/ManualRear.java) | System app checks, short time window and one guarded switch |
 | [ManualRearTest.java](tests/ManualRearTest.java) | Android unit tests |
-| [AndroidManifest.xml](AndroidManifest.xml) | Package visibility for the two launch targets |
+| [AndroidManifest.xml](AndroidManifest.xml) | Package visibility for the factory F-Cam app |
 
 The APK supplies its own reverse-state reader. Custom launcher integrations must supply their own and stop when the signal is missing. See [integration and removal](INSTALL.md#add-the-library).

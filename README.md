@@ -10,6 +10,7 @@ Use the rear camera full screen or alongside an app you choose.</p>
   <img src="https://img.shields.io/badge/Qualcomm-QCM6125-143e56?style=for-the-badge" alt="Qualcomm QCM6125">
 </p>
 <p align="center">
+  <a href="#tested-in-the-car">In-car tests</a> &nbsp;·&nbsp;
   <a href="#split-screen">Split screen</a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="#compatibility">Compatibility</a> &nbsp;·&nbsp;
@@ -24,6 +25,17 @@ Install on a compatible Android head unit and keep your current launcher. Tap **
 **[Download original F-Cam 1.0 APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/download/factory-fcam-1.0/HCTFrontView.apk)** · [Factory file details and checksum](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/tag/factory-fcam-1.0)
 
 This is the unmodified `HCTFrontView.apk` from an Eonon QCM6125 running Android 13. If your unit already has F-Cam, keep it installed. You only need **Backup Camera** above for automatic rear selection.
+
+## Tested in the car
+
+I tested patched versions of F-Cam in my car on December 26, 2026. My **Eonon QCM6125 running Android 13** has only a rear camera connected. In Auto mode, previews 2 and 3 both opened directly on the live rear feed.
+
+| Build | What worked on the head unit |
+| --- | --- |
+| F-Cam 1.1 preview 2 | Picture-in-picture kept the rear video playing in a floating window over the dashboard. |
+| F-Cam 1.1 preview 3 | The full-screen buttons faded after three idle seconds. A tap brought them back without switching cameras or interrupting the video. |
+
+PiP and fading controls are currently available only in the unreleased F-Cam previews. The public **Backup Camera v1.1.1** companion passed simulated tests and still needs its own in-car check. [See the test results by build](BUILDING.md#verification).
 
 ## Split screen
 
@@ -51,7 +63,7 @@ On the tested build, the **mirror button** is visible on the front input and dis
 | Factory app | `com.microntek.frontview` · `HCTFrontView.apk` · version code 1 |
 | Camera layout | Two inputs with a left camera switch and front-only mirror control |
 
-The shortcut uses the stock F-Cam app. It requires Android 13 or newer, the supported QCM6125 configuration and a working Microntek reverse-state reader. The app leaves the factory reverse screen and parking lines alone. The standalone APK has passed simulated tests and still needs a parked check on the head unit. See [test results](BUILDING.md#verification).
+The shortcut uses the stock F-Cam app. It requires Android 13 or newer, the supported QCM6125 configuration and a working Microntek reverse-state reader. The app leaves the factory reverse screen and parking lines alone.
 
 ## Installation
 

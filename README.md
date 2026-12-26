@@ -5,7 +5,7 @@
 <p align="center"><strong>Automatically switch F-Cam to the backup camera on launch.</strong><br>
 See the rear view full screen or side by side with Waze.</p>
 <p align="center">
-  <a href="https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest"><img src="https://img.shields.io/github/v/release/HamzaETTH/Enhanced-Head-Unit-Backup-Camera?label=Android%20library&amp;color=197556&amp;style=for-the-badge" alt="Latest Android library"></a>
+  <a href="https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk"><img src="https://img.shields.io/github/v/release/HamzaETTH/Enhanced-Head-Unit-Backup-Camera?label=Download%20APK&amp;color=197556&amp;style=for-the-badge" alt="Download signed APK"></a>
   <img src="https://img.shields.io/badge/Android-13-143e56?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Android 13">
   <img src="https://img.shields.io/badge/Qualcomm-QCM6125-143e56?style=for-the-badge" alt="Qualcomm QCM6125">
 </p>
@@ -17,11 +17,13 @@ See the rear view full screen or side by side with Waze.</p>
   <a href="BUILDING.md">Build from source</a>
 </p>
 
-Tap **Backup cam** to see behind the car without shifting into reverse. If F-Cam opens on the front camera, the shortcut switches to the rear camera for you. No second tap needed.
+**[Download the signed APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk)** · [Setup](INSTALL.md) · [Release notes and checksums](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest)
+
+Install on a compatible Android head unit and keep your current launcher. Tap **Backup Camera** to see behind the car without shifting into reverse. If F-Cam opens on the front camera, the shortcut switches to the rear camera for you.
 
 ## Split screen with Waze
 
-I also got **Waze + F-Cam** working in split screen on my Eonon. One tap opens the map on one side and the backup camera on the other. The same automatic rear selection works in both modes.
+I got **Waze + F-Cam** working in split screen on my Eonon with the original launcher integration. The standalone APK includes a second icon that requests the same layout and automatic rear selection.
 
 On other head units, the launcher and factory F-Cam app need to support split screen. If Android opens F-Cam full screen, Waze stays in the background.
 
@@ -29,7 +31,7 @@ On other head units, the launcher and factory F-Cam app need to support split sc
 
 | Action | Result |
 | --- | --- |
-| Tap **Backup cam** | Opens F-Cam and selects the rear input once if the front controls are visible. |
+| Tap **Backup Camera** | Opens F-Cam and selects the rear input once if the front controls are visible. |
 | Tap **Waze + F-Cam** | Opens Waze and the rear camera side by side on compatible setups. |
 | Tap the camera switch yourself | Your selection stays in effect. The shortcut has finished. |
 | Open the original **F-Cam** icon | The manufacturer's normal startup behavior applies. |
@@ -46,17 +48,17 @@ On the tested build, the **mirror button** is visible on the front input and dis
 | Factory app | `com.microntek.frontview` · `HCTFrontView.apk` · version code 1 |
 | Camera layout | Two inputs with a left camera switch and front-only mirror control |
 
-Both shortcuts use the stock F-Cam app. The factory reverse screen and adjustable parking lines stay unchanged. See [test results and compatibility notes](BUILDING.md#verification).
+Both shortcuts use the stock F-Cam app. They require Android 13 or newer, the supported QCM6125 configuration and a working Microntek reverse-state reader. The app leaves the factory reverse screen and parking lines alone. The standalone APK has passed simulated tests and still needs a parked check on the head unit. See [test results](BUILDING.md#verification).
 
 ## Installation
 
-This is a **developer release** for an Android launcher. The AAR is a library to include in your app. It cannot be opened as an APK on the head unit.
+1. While parked, [check the F-Cam controls](INSTALL.md#check-your-unit) and install the [APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk) on the head unit. Keep the factory camera apps installed.
+2. Open **Backup Camera**, tap **Open Accessibility**, and enable **Backup Camera**. This lets it read F-Cam’s controls and tap the input switch once after a shortcut launch.
+3. Return to the app and tap **Open backup camera**. Verify the rear view. On later launches either icon opens its mode directly. Waze is optional.
 
-1. Download the library and checksums from [Releases](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest) or [build from source](BUILDING.md).
-2. Follow [the integration guide](INSTALL.md) to connect your launcher button, vehicle state reader and accessibility service.
-3. Check the manual camera switch while parked before enabling automatic selection.
+If reverse is active or the head unit cannot report its state, the shortcut stops. See [setup and troubleshooting](INSTALL.md) for details.
 
-Keep the original camera apps installed. No firmware changes or global resizing settings are required.
+**Launcher developers** can still [integrate the AAR](INSTALL.md#add-the-library) or [build from source](BUILDING.md).
 
 ## Car head unit projects
 
@@ -65,7 +67,7 @@ Custom apps and tools for Microntek Android head units.
 | Project | What it does | Availability |
 | --- | --- | --- |
 | [Enhanced Head Unit Phone](https://github.com/HamzaETTH/Enhanced-Head-Unit-Phone) | Make Bluetooth calls, search contacts and minimize calls to a floating timer. | [APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Phone/releases/latest) |
-| [Enhanced Head Unit Backup Camera](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera) | Automatically select the rear camera on launch, full screen or in split screen with Waze. | [Android library (AAR)](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest) |
+| [Enhanced Head Unit Backup Camera](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera) | Automatically select the rear camera on launch, full screen or in split screen with Waze. | [APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk) · [AAR](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest) |
 | [Enhanced Head Unit Dashcam](https://github.com/HamzaETTH/Enhanced-Head-Unit-Dashcam) | Fix a Traffic Safety Guard USB crash and save recordings for external players. | [APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Dashcam/releases/latest) |
 
 ---

@@ -1,0 +1,28 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'io.github.hamzaetth.backupcamera.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.hamzaetth.backupcamera.app'
+        minSdk 33
+        targetSdk 34
+        versionCode 1
+        versionName '1.1.0'
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            if (project.hasProperty('androidTestJars')) {
+                systemProperty 'robolectric.offline', 'true'
+                systemProperty 'robolectric.dependency.dir', project.property('androidTestJars')
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(':')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

@@ -30,13 +30,26 @@ public final class ManualRear {
 
     public static void launched(Context context, BooleanSupplier clear, Intent... intents){
         cancel();
-        if(!targetsCamera(intents) || !clear.getAsBoolean() || !"QCM6125".equals(Build.MODEL))return;
+        if(targetsCamera(intents) && clear.getAsBoolean() && supportedCamera(context))
+            deadline=SystemClock.elapsedRealtime()+3500;
+    }
+
+    /** The companion checks compatibility before asking for accessibility access. */
+    public static boolean supported(Context context){
+        if(!supportedCamera(context))return false;
+        try{
+            Intent camera=context.getPackageManager().getLaunchIntentForPackage(PKG);
+            return camera!=null && targetsCamera(camera);
+        }catch(RuntimeException ignored){return false;}
+    }
+
+    private static boolean supportedCamera(Context context){
+        if(!"QCM6125".equals(Build.MODEL))return false;
         try{
             PackageInfo info=context.getPackageManager().getPackageInfo(PKG,0);
-            if(info.getLongVersionCode()==1 && (info.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM)!=0 &&
-                "/system/app/HCTFrontView/HCTFrontView.apk".equals(info.applicationInfo.sourceDir))
-                deadline=SystemClock.elapsedRealtime()+3500;
-        }catch(PackageManager.NameNotFoundException | RuntimeException ignored){}
+            return info.getLongVersionCode()==1 && (info.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM)!=0 &&
+                "/system/app/HCTFrontView/HCTFrontView.apk".equals(info.applicationInfo.sourceDir);
+        }catch(PackageManager.NameNotFoundException | RuntimeException ignored){return false;}
     }
 
     public static void cancel(){deadline=0;}

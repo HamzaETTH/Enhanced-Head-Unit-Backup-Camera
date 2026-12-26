@@ -1,4 +1,6 @@
-# Integrating the rear camera shortcut
+# Install Backup Camera
+
+Download the [signed APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk) for your Android 13 or newer head unit. The APK adds two shortcuts to your existing launcher. Waze is optional.
 
 ## Check your unit
 
@@ -6,13 +8,32 @@ Keep the vehicle parked and powered. Open the original F-Cam manually. Compare t
 
 The reference factory APK has SHA-256 `5d6f72d1e079451a391fc39ea3b987ab587c6b4ef733ad2c77dd4f8034b390fe`. The library checks the model, system app flag, package, activity, version code, APK path and visible controls. Compare the fingerprint separately when evaluating another firmware build.
 
+## Set up the APK
+
+1. Keep the original F-Cam and BackView apps installed. Open the APK on the head unit and follow the installer. The package name is `io.github.hamzaetth.backupcamera.app`.
+2. While parked and out of reverse, open **Backup Camera**. Read the access explanation and tap **Open Accessibility**.
+3. In Android accessibility settings, enable **Backup Camera**. Return to the app and tap **Open backup camera**. Verify the view, then tap the manual switch and check that your choice sticks.
+4. For split screen, install Waze and tap **Waze + F-Cam**. Confirm both windows are visible. Some launchers group icons belonging to one app or display only the first entry.
+
+Accessibility gives a service the ability to read screen content and interact with controls. This service subscribes to F-Cam events. For up to 3.5 seconds after launch it checks the foreground window, looks for the two F-Cam controls and can tap the input switch once. It requests no camera, storage or internet permission. The factory app displays the video.
+
+### Troubleshooting
+
+- **Accessibility is restricted.** Review [Android’s guidance on restricted settings](https://support.google.com/android/answer/12623953?hl=en). Only grant access if you trust the APK and understand what the service can do.
+- **F-Cam unavailable.** Check the hardware and factory build against the [compatibility table](README.md#compatibility). Leave switching manual on unsupported units.
+- **Reverse status unavailable.** Let the head unit finish starting and try again while parked. Automatic launch requires an explicit inactive reading from the Microntek `backview` signal.
+- **Front view stays on.** Use the original switch. Confirm that the service is enabled and the mirror control behaves as described above. The shortcut never retries a completed switch.
+- **Removal.** Disable **Backup Camera** under Accessibility and uninstall **Backup Camera**. The factory apps stay installed.
+
 ## Add the library
+
+This section is only for developers building the shortcuts into a launcher. The standalone APK already contains the library. Use a single integration for each launch.
 
 Verify the downloaded files with `sha256sum -c SHA256SUMS`. Copy the AAR to your app module's `libs/` directory and add the following Gradle dependency.
 
 ```groovy
 dependencies {
-    implementation files('libs/backup-camera-1.0.0.aar')
+    implementation files('libs/backup-camera-1.1.0.aar')
 }
 ```
 
@@ -62,6 +83,6 @@ if (ManualRear.pending()) {
 
 The lookup uses resource IDs, never fixed coordinates. If the correct controls appear, it consumes the request before sending one click. Use the manual switch if the selection does not change.
 
-## Removal
+## Remove a launcher integration
 
 Remove the button callbacks and service integration, then remove the library dependency. If you added a dedicated accessibility service, disable it in Android settings. The original F-Cam and BackView packages remain installed throughout.

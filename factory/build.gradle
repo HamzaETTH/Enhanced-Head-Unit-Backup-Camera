@@ -1,0 +1,28 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+}
+
+apply plugin: 'com.android.library'
+android {
+    namespace 'preview.fcam'
+    compileSdk 34
+    defaultConfig { minSdk 33 }
+    sourceSets {
+        main { java.srcDirs = ['src']; manifest.srcFile 'TestManifest.xml' }
+        test.java.srcDirs = ['tests']
+    }
+    testOptions.unitTests.all {
+        if (project.hasProperty('factoryApk')) {
+            systemProperty 'fcam.factoryApk', project.file(project.property('factoryApk')).absolutePath
+        }
+        if (project.hasProperty('androidTestJars')) {
+            systemProperty 'robolectric.offline', 'true'
+            systemProperty 'robolectric.dependency.dir', project.property('androidTestJars')
+        }
+    }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

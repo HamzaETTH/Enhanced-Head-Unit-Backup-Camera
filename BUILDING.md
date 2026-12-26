@@ -36,6 +36,10 @@ On December 26, 2026, the Eonon QCM6125 running Android 13 had two camera inputs
 
 Preview 3 passed 31 automated checks. They covered the 10% idle opacity, touch recovery and full opacity in PiP and split screen. The in-car test did not cover automatic reverse priority, front-camera fallback, signal loss or split screen with the patched builds.
 
+### F-Cam preview 4 on simulated Android 13
+
+The [preview project](factory/README.md#source-and-reproduction) passed 34 checks and lint. Tests dragged the control bar to all six positions, reopened the app, resized the pane and verified that dragging did not activate any buttons. They also checked the combined camera switch, front-only mirror control and startup picker. The README screenshots use the factory icons rendered in the test activity. Preview 4 has not been tested in the car.
+
 ### Public Backup Camera app and launcher library
 
 **Standalone APK v1.1.1.** The app suite runs 14 scenarios on simulated Android 13 and 14, plus three Android 13 layout checks. It covers first-run consent, a single launcher entry, same-pane and adjacent launches, incompatible devices, a non-system camera, active or unavailable reverse state, interruptions, sleep, lock and stale launches. It renders the setup and warning screens at 1280 × 640, 536 × 400 and 400 × 320. The test double for the Microntek framework exists only in the test source set.

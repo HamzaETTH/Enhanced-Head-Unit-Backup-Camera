@@ -11,6 +11,7 @@ Use the rear camera full screen or alongside an app you choose.</p>
 </p>
 <p align="center">
   <a href="#tested-in-the-car">In-car tests</a> &nbsp;·&nbsp;
+  <a href="#f-cam-preview">F-Cam preview</a> &nbsp;·&nbsp;
   <a href="#split-screen">Split screen</a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="#compatibility">Compatibility</a> &nbsp;·&nbsp;
@@ -35,7 +36,22 @@ I tested patched versions of F-Cam in my car on December 26, 2026. My **Eonon QC
 | F-Cam 1.1 preview 2 | Picture-in-picture kept the rear video playing in a floating window over the dashboard. |
 | F-Cam 1.1 preview 3 | The full-screen buttons faded after three idle seconds. A tap brought them back without switching cameras or interrupting the video. |
 
-PiP and fading controls are currently available only in the unreleased F-Cam previews. The public **Backup Camera v1.1.1** companion passed simulated tests and still needs its own in-car check. [See the test results by build](BUILDING.md#verification).
+The public **Backup Camera v1.1.1** companion passed simulated tests and still needs its own in-car check. [See the test results by build](BUILDING.md#verification).
+
+## F-Cam preview
+
+[F-Cam 1.1 preview 4](factory/README.md) puts the camera switch, startup setting and picture-in-picture button on one movable bar. Tap **Rear** or **Front** to switch cameras. Drag the bar to any corner or to the center of the top or bottom edge. It snaps into place and remembers your choice.
+
+<p>
+  <img src="factory/screenshots/rear-camera.png" width="252" alt="Rear camera control bar with drag handle, startup setting and picture-in-picture">
+  <img src="factory/screenshots/front-camera.png" width="300" alt="Front camera control bar with the extra mirror button">
+</p>
+
+Tap **Startup camera** to choose which camera opens first. This selection takes effect the next time you open F-Cam.
+
+<img src="factory/screenshots/startup-camera.png" width="420" alt="Startup camera settings with Auto selected, followed by Rear camera and Front camera">
+
+These screenshots come from the Android 13 tests for preview 4. The [patch source](factory/) is available separately. The two APK downloads above do not include these preview controls.
 
 ## Split screen
 

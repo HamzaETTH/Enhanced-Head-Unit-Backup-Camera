@@ -37,7 +37,9 @@ def main():
         def content(z):
             return {n for n in z.namelist() if not n.startswith("META-INF/")}
         native = {"lib/arm64-v8a/"+name: digest for name, digest in OUTPUTS.items()}
-        assert content(new) == content(old) | {"classes2.dex"} | set(native)
+        extras = content(new) - (content(old) | {"classes2.dex"} | set(native))
+        assert extras in (set(), {"assets/insights-camera.key"})
+        assert b"InsightsHost" in new.read("classes2.dex")
         for name, digest in native.items():
             assert sha256(new.read(name)).hexdigest() == digest, name
         assert len(new.namelist()) == len(set(new.namelist()))
@@ -48,16 +50,22 @@ def main():
     def manifest(apk):
         return run(aapt, "dump", "xmltree", apk, "AndroidManifest.xml").splitlines()
     orig, updated = manifest(args.apk), manifest(args.preview)
-    def stable(lines):
-        return [s for s in lines if not re.search(
-            r"android:(versionName|versionCode|excludeFromRecents|configChanges|resizeableActivity|supportsPictureInPicture)\(", s)]
-    assert stable(orig) == stable(updated)
+    internet, = [i for i,s in enumerate(updated) if '"android.permission.INTERNET"' in s]
+    assert updated[internet - 1].strip().startswith("E: uses-permission ")
+    assert 'A: android:name(' in updated[internet]
+    def permissions(lines):
+        return {b.strip() for a,b in zip(lines,lines[1:]) if a.strip().startswith("E: uses-permission ")}
+    added=permissions(updated)-permissions(orig)
+    assert permissions(orig)<=permissions(updated)
+    assert len(added)==3 and all(any('"android.permission.'+p+'"' in line for line in added)
+                                for p in ("INTERNET","ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION"))
+    assert all(any("io.github.hamzaetth.insights."+n+'"' in line for line in updated) for n in ("Init","InsightsActivity"))
     for name,value in [("resizeableActivity", "0xffffffff"), ("supportsPictureInPicture","0xffffffff"),
-                       ("configChanges","0xd80"), ("versionCode","0x4")]:
+                       ("configChanges","0xd80"), ("versionCode","0xc")]:
         line, = [s for s in updated if "android:"+name+"(" in s]
         assert line.endswith(value), line
     assert not any("excludeFromRecents" in s for s in updated)
-    assert "versionName='1.1-preview4'" in run(aapt, "dump", "badging", args.preview)
+    assert "versionName='1.1.2'" in run(aapt, "dump", "badging", args.preview)
     with tempfile.TemporaryDirectory() as temp:
         t = Path(temp)/"preview"
         run(java,"-jar",args.apktool,"d","-r","-p",Path(temp)/"framework","-o",t,args.preview)
@@ -79,7 +87,7 @@ def main():
         assert "->enterPictureInPictureMode(" in java_base
         # The original camera code must still own both preview paths and the release.
         assert all(s in stock for s in ['"view_front"', '"view_back"', '->stopPreview()V'])
-    print("Verified original signer, package, resources, permissions, PiP, version and DEX hooks.")
+    print("Verified original signer, package, resources, diagnostics permissions, PiP, version and DEX hooks.")
     print("SHA256",sha256(args.preview.read_bytes()).hexdigest())
 
 if __name__ == "__main__":

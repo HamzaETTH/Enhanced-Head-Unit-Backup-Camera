@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_STORED
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from hooks import patch_tree
-from native import package_libraries
+from native import package_libraries, OUTPUTS
 from manifest import patch_manifest
 
 FACTORY = "5d6f72d1e079451a391fc39ea3b987ab587c6b4ef733ad2c77dd4f8034b390fe"
@@ -28,9 +28,14 @@ def main():
     if not __debug__:
         raise SystemExit("Do not disable build assertions")
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("apk", "apktool", "sdk", "jdk", "out", "native", "zig"):
+    for arg in ("apk", "apktool", "sdk", "jdk", "out"):
         parser.add_argument("--"+arg, type=Path, required=True)
+    parser.add_argument("--native",type=Path)
+    parser.add_argument("--zig",type=Path)
+    parser.add_argument("--runtime-apk",type=Path,help="Copy only the verified ARM64 runtime from a prior custom F-Cam build")
     args = parser.parse_args()
+    if not args.runtime_apk and not (args.native and args.zig):
+        parser.error("Supply --native and --zig or --runtime-apk")
     verify(args.apk, FACTORY)
     verify(args.apktool, APKTOOL)
     out = args.out.resolve()
@@ -63,7 +68,16 @@ def main():
                 assert b"Lpreview/fcam/CameraBase;" in payload
             apk.writestr(entry, payload)
         apk.writestr("classes2.dex", (out/"dex/classes.dex").read_bytes(), compress_type=ZIP_STORED)
-        package_libraries(apk, args.native, args.zig.resolve(), out)
+        if args.runtime_apk:
+            with ZipFile(args.runtime_apk) as previous:
+                for name, digest in OUTPUTS.items():
+                    entry = "lib/arm64-v8a/"+name
+                    data = previous.read(entry)
+                    if sha256(data).hexdigest()!=digest:
+                        raise ValueError("Unexpected runtime library "+name)
+                    apk.writestr(entry,data,compress_type=ZIP_STORED)
+        else:
+            package_libraries(apk, args.native, args.zig.resolve(), out)
     aligned = out/"fcam-aligned.apk"
     align = tools/("zipalign"+EXE)
     run(align, "-p", "4", unsigned, aligned)

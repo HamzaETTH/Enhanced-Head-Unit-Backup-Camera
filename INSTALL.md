@@ -1,6 +1,6 @@
 # Install Backup Camera
 
-Download the [signed APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/latest/download/Enhanced-Head-Unit-Backup-Camera.apk) for your Android 13 or newer head unit. The APK adds one **Backup Camera** icon to your existing launcher.
+Download the [signed APK](https://github.com/HamzaETTH/Enhanced-Head-Unit-Backup-Camera/releases/download/v1.1.1/Enhanced-Head-Unit-Backup-Camera.apk) for your Android 13 or newer head unit. The APK adds one **Backup Camera** icon to your existing launcher.
 
 ## Check your unit
 

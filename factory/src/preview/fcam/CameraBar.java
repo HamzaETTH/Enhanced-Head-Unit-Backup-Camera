@@ -2,6 +2,8 @@ package preview.fcam;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -10,13 +12,13 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
@@ -35,44 +37,49 @@ final class CameraBar {
     private final FrameLayout selector;
     private final TextView source, startup, pip, unavailable, mini;
     private boolean small, blocked;
+    private int paneWidth;
     private static final long IDLE_MS = 3000;
     private long visibleUntil;
     private boolean faded;
     private final SharedPreferences prefs;
+    private final FcamUpdates updates;
     private Dialog dialog;
 
-    CameraBar(Activity host, boolean supportsPip, Runnable request) {
+    CameraBar(Activity host, boolean supportsPip, Runnable request, FcamUpdates updates) {
         this.host = host;
+        this.updates = updates;
         prefs = host.getSharedPreferences("camera_startup", Activity.MODE_PRIVATE);
         strip = new DockBar(host);
         strip.setBackground(box(0xe6151b1f, 12));
         // Move the OEM controls with their actual icons, listeners and IDs intact.
-        selector = moveButton(CameraBase.SWITCH, 64);
+        selector = moveButton(CameraBase.SWITCH, 56);
         View icon = selector.findViewById(CameraBase.ICON);
-        FrameLayout.LayoutParams iconPos = new FrameLayout.LayoutParams(dp(28), dp(28),
+        FrameLayout.LayoutParams iconPos = new FrameLayout.LayoutParams(dp(24), dp(24),
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        iconPos.topMargin = dp(4);
+        iconPos.topMargin = dp(2);
         icon.setLayoutParams(iconPos);
-        source = label("", 15, WHITE);
+        source = label("", 14, WHITE);
         source.setGravity(Gravity.CENTER);
         source.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameLayout.LayoutParams labelPos = new FrameLayout.LayoutParams(MATCH_PARENT, dp(20), Gravity.BOTTOM);
-        labelPos.bottomMargin = dp(4);
+        labelPos.bottomMargin = dp(2);
         selector.addView(source, labelPos);
         startup = control("");
-        startup.setPadding(dp(8), 0, dp(8), 0);
+        startup.setPadding(dp(4), 0, dp(4), 0);
         updateStartupLabel();
         startup.setOnClickListener(v -> choices());
-        strip.addView(startup, dp(116), dp(56));
+        strip.addView(startup, dp(108), dp(48));
         moveButton(CameraBase.MIRROR, 48).setContentDescription("Mirror front camera");
         pip = new PipButton(host);
         pip.setContentDescription("Picture-in-picture");
         pip.setBackground(press());
         pip.setOnClickListener(v -> request.run());
-        if (supportsPip) strip.addView(pip, dp(48), dp(56));
+        if (supportsPip) strip.addView(pip, dp(48), dp(48));
+        strip.onPaneWidth = this::resize;
+        host.addContentView(strip.guides, new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
         host.addContentView(strip, strip.placement());
 
-        // The portrait resource has a fixed-size preview. Fill the actual pane instead.
+        // Control positions use the entire window, including any black bars.
         View preview = host.findViewById(CameraBase.SURFACE);
         unavailable = label("No video", 20, WHITE);
         unavailable.setGravity(Gravity.CENTER);
@@ -83,9 +90,6 @@ final class CameraBar {
         mini.setBackground(box(0xd9151b1f, 4));
         mini.setVisibility(View.GONE);
         if (preview != null) {
-            ViewGroup.LayoutParams p = preview.getLayoutParams();
-            p.width = p.height = MATCH_PARENT;
-            preview.setLayoutParams(p);
             FrameLayout stage = (FrameLayout) preview.getParent();
             View warning = host.findViewById(CameraBase.WARNING);
             int at = stage.indexOfChild(warning);
@@ -101,11 +105,24 @@ final class CameraBar {
         ((ViewGroup)button.getParent()).removeView(button);
         button.setBackground(press());
         button.setFocusable(true);
-        strip.addView(button, dp(width), dp(56));
+        strip.addView(button, dp(width), dp(48));
         return button;
     }
 
-    // Only the full-screen controls fade. Never dim the video, warnings or PiP label.
+    private void resize(int width) {
+        if (width <= 0 || width == paneWidth) return;
+        paneWidth = width;
+        strip.cancelDrag();
+        int settingWidth = dp(width < dp(276) ? 48 : width < dp(480) ? 80 : 108);
+        ViewGroup.LayoutParams p = startup.getLayoutParams();
+        if (p.width != settingWidth) {
+            p.width = settingWidth;
+            updateStartupLabel();
+        }
+        if (dialog != null) sizeDialog(dialog.getWindow());
+    }
+
+    // Fade only the controls in full screen and split screen. Leave video and warnings alone.
     boolean reveal() {
         visibleUntil = android.os.SystemClock.elapsedRealtime() + IDLE_MS;
         if (!faded) return false;
@@ -132,13 +149,13 @@ final class CameraBar {
     }
 
     private void updateStartupLabel() {
-        String caption = "Startup camera";
+        String caption = paneWidth > 0 && paneWidth < dp(480) ? "Startup" : "Startup camera";
         String choice = name(mode());
         SpannableString label = new SpannableString(caption + "\n" + choice);
         label.setSpan(new RelativeSizeSpan(.8f), 0, caption.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         label.setSpan(new ForegroundColorSpan(TEXT), 0, caption.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        startup.setText(label);
-        startup.setContentDescription(caption + ", " + choice);
+        startup.setText(paneWidth > 0 && paneWidth < dp(276) ? choice : label);
+        startup.setContentDescription("Startup camera, " + choice);
     }
 
     private static String name(FeedPolicy.Mode mode) {
@@ -189,15 +206,17 @@ final class CameraBar {
         dialog.setOnDismissListener(ignored -> reveal());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         ScrollView scroll = new ScrollView(host);
+        scroll.setBackground(box(0xff151b1f, 16));
+        scroll.setClipToOutline(true);
+        boolean compact = ((View)strip.getParent()).getHeight() < dp(400);
         LinearLayout panel = new LinearLayout(host);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(20), dp(16), dp(20), dp(12));
-        panel.setBackground(box(0xff151b1f, 16));
-        TextView title = label("Which camera opens first?", 22, WHITE);
+        panel.setPadding(dp(20), dp(compact ? 8 : 16), dp(20), dp(compact ? 8 : 12));
+        TextView title = label("Which camera opens first?", compact ? 20 : 22, WHITE);
         title.setAccessibilityHeading(true);
         panel.addView(title);
-        TextView detail = label("Auto starts with the rear camera. If there’s no signal, it switches to the front camera.", 16, TEXT);
-        detail.setPadding(0, dp(8), 0, dp(12));
+        TextView detail = label("Auto starts with the rear camera. If there’s no signal, it switches to the front camera.", compact ? 15 : 16, TEXT);
+        detail.setPadding(0, dp(compact ? 4 : 8), 0, dp(compact ? 4 : 12));
         panel.addView(detail);
         for (FeedPolicy.Mode option : FeedPolicy.Mode.values()) {
             boolean selected = mode() == option;
@@ -216,17 +235,82 @@ final class CameraBar {
                 updateStartupLabel();
                 dismiss();
             });
-            panel.addView(row, MATCH_PARENT, dp(56));
+            row.setMinHeight(dp(compact ? 48 : 56));
+            panel.addView(row, MATCH_PARENT, WRAP_CONTENT);
         }
+        addUpdates(panel,scroll,dialog,compact);
         scroll.addView(panel);
         dialog.setContentView(scroll);
         dialog.setCanceledOnTouchOutside(true);
         Window window = dialog.getWindow();
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        int width = host.getWindow().getDecorView().getWidth();
+        sizeDialog(window);
+        dialog.show();
+    }
+
+    // The factory resource table stays byte-for-byte intact. Preview labels are in code.
+    @android.annotation.SuppressLint("SetTextI18n")
+    private void addUpdates(LinearLayout panel, ScrollView scroll, Dialog owner, boolean compact) {
+        View divider = new View(host);
+        divider.setBackgroundColor(0xff364247);
+        panel.addView(divider,MATCH_PARENT,dp(1));
+        String version = updates.installed == null ? "F-Cam" : "F-Cam " + updates.installed;
+        TextView about = label(version + "   ·   Made by HamzaETTH",14,TEXT);
+        about.setGravity(Gravity.CENTER);
+        about.setPadding(0,dp(compact ? 8 : 12),0,dp(compact ? 4 : 8));
+        panel.addView(about,MATCH_PARENT,WRAP_CONTENT);
+        TextView status = label("",15,WHITE);
+        status.setGravity(Gravity.CENTER);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setPadding(0,dp(compact ? 8 : 0),0,dp(compact ? 4 : 8));
+        status.setVisibility(View.GONE);
+        panel.addView(status,MATCH_PARENT,WRAP_CONTENT);
+        TextView action = control("Check for updates");
+        action.setMinHeight(dp(48));
+        action.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x4473ebc8),
+                box(0xff243234,8),null));
+        action.setOnClickListener(v -> {
+            action.setEnabled(false);
+            action.setText("Checking GitHub…");
+            about.setVisibility(View.VISIBLE);
+            status.setVisibility(View.GONE);
+            updates.check(result -> {
+                // Never act on a response after the dialog was dismissed, replaced or hidden.
+                if (dialog != owner || !owner.isShowing() || host.isFinishing() || host.isDestroyed()) return;
+                // On a short display, reuse the version line so the button stays under the finger.
+                if (compact) about.setVisibility(View.GONE);
+                status.setText(result.message);
+                status.setVisibility(View.VISIBLE);
+                action.setEnabled(true);
+                action.setText(result.url == null ? "Check for updates" : "Download APK from GitHub");
+                if (result.url != null) {
+                    action.setOnClickListener(button -> {
+                        try {
+                            host.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(result.url))
+                                    .addCategory(Intent.CATEGORY_BROWSABLE));
+                        } catch (ActivityNotFoundException | SecurityException unavailable) {
+                            status.setText("No browser available to open GitHub.");
+                        }
+                    });
+                }
+                scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+            });
+        });
+        ReleaseNotice.mark(action);
+        panel.addView(action,MATCH_PARENT,WRAP_CONTENT);
+        TextView privacy=control("Diagnostics & privacy");
+        privacy.setMinHeight(dp(48));
+        privacy.setOnClickListener(v -> {
+            owner.dismiss();
+            io.github.hamzaetth.insights.InsightsHost.show(host);
+        });
+        panel.addView(privacy,MATCH_PARENT,WRAP_CONTENT);
+    }
+
+    private void sizeDialog(Window window) {
+        int width = paneWidth > 0 ? paneWidth : host.getWindow().getDecorView().getWidth();
         window.setLayout(width > dp(320) ? Math.min(width - dp(32), dp(420)) : MATCH_PARENT,
                 WRAP_CONTENT);
-        dialog.show();
     }
 
     private TextView label(String caption, int size, int color) {

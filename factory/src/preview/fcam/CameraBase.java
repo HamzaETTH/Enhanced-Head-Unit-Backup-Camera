@@ -12,7 +12,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
-import android.util.Rational;
 import android.view.MotionEvent;
 import android.view.SurfaceView;
 import android.view.View;
@@ -27,6 +26,8 @@ public abstract class CameraBase extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::check;
     private CameraBar bar;
+    private VideoFit videoFit;
+    private volatile long frameSize;
     private boolean active, automated, switching, inPip, waitingForSurface;
     private boolean installed, eligible, touching, revealOnly;
     private int switchVisibility, mirrorVisibility;
@@ -61,12 +62,16 @@ public abstract class CameraBase extends Activity {
         return !eligible || !command.startsWith("ctl_camera=") || clear();
     }
 
+    FcamUpdates updates() { return FcamUpdates.forApp(this); }
+
     private void install() {
         installed = true;
         eligible = supported();
         if (!eligible) return;
         boolean pip = getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
-        bar = new CameraBar(this, pip, this::floatVideo);
+        bar = new CameraBar(this, pip, this::floatVideo, updates());
+        videoFit = new VideoFit(this);
+        videoFit.attach(findViewById(SURFACE));
         Log.i(TAG, "two inputs, PiP feature=" + pip);
     }
 
@@ -160,9 +165,14 @@ public abstract class CameraBase extends Activity {
             context = base;
         }
         if (!(context instanceof CameraBase)) return;
-        FeedPolicy feed = ((CameraBase) context).feed;
-        if (width <= 0 || height <= 0) feed.clearFrames();
-        else feed.frame(now(), width, height);
+        CameraBase host = (CameraBase)context;
+        if (width <= 0 || height <= 0) host.feed.clearFrames();
+        else {
+            // Publish a consistent width/height pair. The UI tick owns all layout work.
+            long size = ((long)width << 32) | height;
+            if (host.frameSize != size) host.frameSize = size;
+            host.feed.frame(now(), width, height);
+        }
     }
 
     boolean surfaceReady() {
@@ -179,6 +189,7 @@ public abstract class CameraBase extends Activity {
             finish();
             return;
         }
+        videoFit.update(frameSize);
         View warning = findViewById(WARNING);
         boolean blocked = warning != null && warning.isShown();
         bar.warning(blocked);
@@ -213,7 +224,7 @@ public abstract class CameraBase extends Activity {
             }
         }
         if (active) {
-            bar.idle(!touching && !inPip && !isInMultiWindowMode()
+            bar.idle(!touching && !inPip
                     && !waitingForSurface && lastResult == FeedPolicy.Result.LIVE);
             handler.postDelayed(tick, 180);
         }
@@ -227,7 +238,7 @@ public abstract class CameraBase extends Activity {
         Rect bounds = new Rect();
         if (!video.getGlobalVisibleRect(bounds)) return;
         PictureInPictureParams params = new PictureInPictureParams.Builder()
-                .setAspectRatio(new Rational(16, 9))
+                .setAspectRatio(videoFit.pipAspect())
                 .setSourceRectHint(bounds).setAutoEnterEnabled(false).build();
         try {
             if (enterPictureInPictureMode(params)) return;
